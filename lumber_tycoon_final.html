@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lumber Tycoon">
+<title>🌲 Lumber Tycoon</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700;800&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:rgba(0,0,0,0.1)}
+html,body{width:100%;height:100%;font-family:'Nunito',sans-serif;background:#111;overflow:hidden}
+#app{width:100%;height:100%;display:flex;flex-direction:column;max-width:480px;margin:0 auto;background:#FFFDF5;overflow:hidden}
+#hdr{background:linear-gradient(135deg,#2D5A1B,#1A3A0F);padding:10px 12px 8px;padding-top:max(10px,env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+#hdr-t{font-family:'Fredoka One',cursive;font-size:19px;color:#F5C842}
+.hs{display:flex;flex-direction:column;align-items:flex-end}
+.hs-l{font-size:9px;color:#8BC34A;font-weight:700;text-transform:uppercase}
+.hs-v{font-size:14px;font-weight:800;color:#fff;line-height:1}
+#hdr-s{display:flex;gap:10px}
+#offb{display:none;background:linear-gradient(90deg,#F5A623,#F76B1C);color:#fff;font-size:12px;font-weight:700;padding:6px 14px;text-align:center;flex-shrink:0}
+#world{position:relative;width:100%;height:185px;flex-shrink:0;background:linear-gradient(180deg,#87CEEB 0%,#C8EAFF 55%,#5DBB3F 55%,#3A8A22 72%,#8B6347 72%,#6B4226 100%)}
+/* Trees are buttons — guaranteed tappable on iOS */
+.tree-btn{position:absolute;bottom:52px;background:none;border:none;padding:4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;-webkit-appearance:none;z-index:5;-webkit-touch-callout:none}
+.tree-btn:active{transform:scale(0.88)}
+.tree-emoji{font-size:42px;line-height:1;pointer-events:none}
+.tree-hpbar{width:32px;height:5px;background:rgba(0,0,0,0.2);border-radius:3px;margin-top:3px;overflow:hidden;pointer-events:none}
+.tree-hpfill{height:100%;background:#F5A623;border-radius:3px;transition:width .1s}
+.stump{position:absolute;bottom:54px;font-size:18px;z-index:4;pointer-events:none}
+.bldg{position:absolute;bottom:52px;display:flex;flex-direction:column;align-items:center;z-index:4;pointer-events:none}
+.be{font-size:26px}
+.bl{font-size:9px;color:#fff;background:rgba(0,0,0,.5);border-radius:4px;padding:1px 5px;font-weight:700}
+#lj{position:absolute;bottom:54px;font-size:26px;z-index:6;transition:left .6s;pointer-events:none}
+.ft{position:absolute;z-index:10;font-size:13px;font-weight:800;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.7);pointer-events:none;animation:fup .9s forwards}
+@keyframes fup{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-40px)}}
+#psbar{background:#1A3A0F;padding:3px 12px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+#pst{font-size:10px;color:#8BC34A;font-weight:700}
+#psv{font-size:12px;font-weight:800;color:#F5C842}
+#logbar{background:#1A3A0F;color:#8BC34A;font-size:11px;font-weight:700;padding:4px 12px;min-height:22px;flex-shrink:0;text-align:center}
+#tabs{display:flex;background:#F0EAD8;border-bottom:2px solid #D4C5A0;flex-shrink:0}
+.tab{flex:1;padding:7px 2px;font-size:10px;font-weight:800;color:#7A6A40;text-align:center;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;text-transform:uppercase}
+.tab.on{color:#2D5A1B;border-bottom:3px solid #4CAF50;background:#fff}
+.nb{display:inline-block;background:#F44336;color:#fff;font-size:9px;border-radius:50%;width:14px;height:14px;line-height:14px;text-align:center;margin-left:2px;vertical-align:top}
+#panels{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px;background:#FFFDF5;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+.panel{display:none;flex-direction:column;gap:8px}
+.panel.on{display:flex}
+.stitle{font-size:10px;font-weight:800;color:#7A6A40;text-transform:uppercase;letter-spacing:1px;padding:4px 0 2px}
+.srow{background:#fff;border:1.5px solid #D4C5A0;border-radius:16px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;box-shadow:0 2px 6px rgba(0,0,0,.05)}
+.si{flex:1}
+.sn{font-size:14px;font-weight:800;color:#3A2A10}
+.sd{font-size:11px;color:#7A6A40;margin-top:1px}
+.btn{border:none;border-radius:10px;padding:9px 13px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;font-family:'Nunito',sans-serif;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.25);box-shadow:0 3px 0 rgba(0,0,0,.2);-webkit-appearance:none}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.2)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.bg{background:linear-gradient(180deg,#5DBB3F,#3A8A22)}
+.bb{background:linear-gradient(180deg,#42A5F5,#1565C0)}
+.bgo{background:linear-gradient(180deg,#FFB300,#F57F17)}
+.bp{background:linear-gradient(180deg,#AB47BC,#6A1B9A)}
+.bsell{width:100%;padding:12px;font-size:15px;border-radius:14px}
+.urow{background:#fff;border:1.5px solid #D4C5A0;border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 6px rgba(0,0,0,.05)}
+.urow.done{opacity:.45}
+.ui{font-size:24px;flex-shrink:0}
+.qrow{background:#fff;border:1.5px solid #D4C5A0;border-radius:16px;padding:10px 12px;display:flex;align-items:flex-start;gap:10px;box-shadow:0 2px 6px rgba(0,0,0,.05)}
+.qrow.qdone{background:#F0FFF0;border-color:#81C784}
+.qi{font-size:22px;flex-shrink:0;margin-top:2px}
+.qn{font-size:13px;font-weight:800;color:#3A2A10}
+.qdesc{font-size:11px;color:#7A6A40;margin-top:1px}
+.qpbar{width:100%;height:4px;background:#E0D8C0;border-radius:3px;margin-top:5px;overflow:hidden}
+.qpfill{height:100%;background:linear-gradient(90deg,#4CAF50,#8BC34A);border-radius:3px;transition:width .3s}
+.qpval{font-size:10px;color:#7A6A40;margin-top:2px}
+.qrew{font-size:11px;font-weight:800;white-space:nowrap;flex-shrink:0;margin-top:3px}
+.ehdr{background:linear-gradient(135deg,#1A3A0F,#2D5A1B);border-radius:16px;padding:14px;text-align:center;color:#fff}
+.epct{font-family:'Fredoka One',cursive;font-size:34px;color:#F5C842}
+.epbar{width:100%;height:10px;background:rgba(255,255,255,.2);border-radius:5px;margin:6px 0 4px;overflow:hidden}
+.epfill{height:100%;background:linear-gradient(90deg,#F5C842,#F5A623);border-radius:5px;transition:width .5s}
+.esub{font-size:11px;color:#8BC34A;font-weight:700}
+.erow{background:#fff;border:1.5px solid #D4C5A0;border-radius:16px;padding:10px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 6px rgba(0,0,0,.05)}
+.erow.eu{background:#FFFDE7;border-color:#FFD54F}
+.pcard{background:linear-gradient(135deg,#3A1A6A,#1A0A40);border-radius:16px;padding:14px;text-align:center;color:#fff}
+.ptitle{font-family:'Fredoka One',cursive;font-size:20px;color:#F5C842;margin-bottom:4px}
+.pdesc{font-size:12px;color:#C5A8FF;line-height:1.5;margin-bottom:10px}
+.pinfo{font-size:12px;color:#E0D0FF;margin-bottom:12px;font-weight:700}
+.lbrow{background:#fff;border:1.5px solid #D4C5A0;border-radius:16px;padding:10px 14px;display:flex;align-items:center;gap:10px}
+.lbr{font-size:18px;font-weight:800;color:#7A6A40;width:26px;text-align:center;flex-shrink:0}
+.lbr.g{color:#F5A623}.lbr.s{color:#9E9E9E}.lbr.b{color:#A0603A}
+.lbn{flex:1;font-size:13px;font-weight:700;color:#3A2A10}
+.lbn.you{color:#2D5A1B;font-weight:800}
+.lbs{font-size:12px;font-weight:800;color:#7A6A40}
+.lbinp{display:flex;gap:8px;align-items:center}
+.lbinput{flex:1;border:1.5px solid #D4C5A0;border-radius:10px;padding:9px 12px;font-size:14px;font-family:'Nunito',sans-serif;font-weight:700;color:#3A2A10;background:#fff;-webkit-appearance:none}
+#toast{position:fixed;bottom:70px;left:50%;transform:translateX(-50%);background:#2D5A1B;color:#fff;font-size:13px;font-weight:800;padding:10px 20px;border-radius:50px;box-shadow:0 4px 16px rgba(0,0,0,.3);z-index:100;opacity:0;pointer-events:none;transition:opacity .3s;white-space:nowrap;max-width:92%;text-align:center}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="hdr">
+  <div id="hdr-t">🌲 Lumber Tycoon</div>
+  <div id="hdr-s">
+    <div class="hs"><div class="hs-l">Argent</div><div class="hs-v" id="hm">0€</div></div>
+    <div class="hs"><div class="hs-l">Bois</div><div class="hs-v" id="hw">0</div></div>
+    <div class="hs"><div class="hs-l">⭐</div><div class="hs-v" id="hpr">0</div></div>
+  </div>
+</div>
+<div id="offb"></div>
+<div id="world">
+  <div id="lj" style="left:20px">🧑‍🌾</div>
+</div>
+<div id="psbar"><div id="pst">💰 Revenu passif</div><div id="psv">0€/s</div></div>
+<div id="logbar">Appuie sur un arbre ! 🪓</div>
+<div id="tabs">
+  <div class="tab on" onclick="ST('shop')">🏪 Shop</div>
+  <div class="tab" onclick="ST('upgrades')">⚡ Amélios</div>
+  <div class="tab" onclick="ST('quests')" id="tab-q">📋 Quêtes</div>
+  <div class="tab" onclick="ST('empire')">🏰 Empire</div>
+  <div class="tab" onclick="ST('prestige')">⭐</div>
+</div>
+<div id="panels">
+
+<div class="panel on" id="panel-shop">
+  <div class="srow" style="flex-direction:column;align-items:stretch;gap:6px">
+    <div class="si"><div class="sn">Vendre le bois 🪵</div><div class="sd" id="selld">0 bûches × 1€</div></div>
+    <button class="btn bg bsell" onclick="sellWood()">Vendre tout</button>
+  </div>
+  <div class="stitle">Bâtiments</div>
+  <div class="srow"><div class="si"><div class="sn">🌲 Planter un arbre</div><div class="sd">+1 arbre cliquable</div></div><button class="btn bg" id="b-tree" onclick="buy('tree')">20€</button></div>
+  <div class="srow"><div class="si"><div class="sn">🧑‍🌾 Bûcheron</div><div class="sd" id="d-lj">Coupe auto</div></div><button class="btn bb" id="b-lj" onclick="buy('lj')">50€</button></div>
+  <div class="srow"><div class="si"><div class="sn">🏭 Scierie</div><div class="sd" id="d-mill">+1€/bûche</div></div><button class="btn bgo" id="b-mill" onclick="buy('mill')">200€</button></div>
+  <div class="srow"><div class="si"><div class="sn">🚚 Camion</div><div class="sd">Vente auto/10s</div></div><button class="btn bb" id="b-truck" onclick="buy('truck')">500€</button></div>
+  <div class="srow"><div class="si"><div class="sn">🏗️ Usine de meubles</div><div class="sd">Prix bois ×3</div></div><button class="btn bgo" id="b-factory" onclick="buy('factory')">2 000€</button></div>
+  <div class="srow"><div class="si"><div class="sn">🌍 Export international</div><div class="sd">Prix bois ×5</div></div><button class="btn bp" id="b-export" onclick="buy('export')">10 000€</button></div>
+  <div class="srow"><div class="si"><div class="sn">🚁 Hélicoptère</div><div class="sd">+3 bûcherons auto</div></div><button class="btn bp" id="b-heli" onclick="buy('heli')">50 000€</button></div>
+  <div class="srow"><div class="si"><div class="sn">🌳 Forêt nationale</div><div class="sd">Remplit tous les emplacements</div></div><button class="btn bg" id="b-forest" onclick="buy('forest')">100 000€</button></div>
+  <div class="srow"><div class="si"><div class="sn">🏦 Banque forestière</div><div class="sd">+1% de ton argent/min</div></div><button class="btn bgo" id="b-bank" onclick="buy('bank')">500 000€</button></div>
+  <div class="srow"><div class="si"><div class="sn">🛰️ Satellite</div><div class="sd">+3 bûcherons ultra-rapides</div></div><button class="btn bp" id="b-sat" onclick="buy('sat')">2 000 000€</button></div>
+</div>
+
+<div class="panel" id="panel-upgrades">
+  <div class="urow" id="u-axe"><div class="ui">🪓</div><div style="flex:1"><div class="sn">Hache en acier</div><div class="sd">Coupe 2× plus vite</div></div><button class="btn bg" id="bu-axe" onclick="buyU('axe',150)">150€</button></div>
+  <div class="urow" id="u-axe2"><div class="ui">⚡</div><div style="flex:1"><div class="sn">Tronçonneuse</div><div class="sd">Coupe 4× plus vite</div></div><button class="btn bb" id="bu-axe2" onclick="buyU('axe2',800)">800€</button></div>
+  <div class="urow" id="u-axe3"><div class="ui">🤖</div><div style="flex:1"><div class="sn">Scie robotique</div><div class="sd">Coupe 8× plus vite</div></div><button class="btn bp" id="bu-axe3" onclick="buyU('axe3',8000)">8 000€</button></div>
+  <div class="urow" id="u-regen"><div class="ui">🌱</div><div style="flex:1"><div class="sn">Engrais magique</div><div class="sd">Arbres repoussent 2× plus vite</div></div><button class="btn bg" id="bu-regen" onclick="buyU('regen',300)">300€</button></div>
+  <div class="urow" id="u-regen2"><div class="ui">🧬</div><div style="flex:1"><div class="sn">Arbres OGM</div><div class="sd">Repoussent 4× plus vite</div></div><button class="btn bb" id="bu-regen2" onclick="buyU('regen2',1500)">1 500€</button></div>
+  <div class="urow" id="u-regen3"><div class="ui">🌿</div><div style="flex:1"><div class="sn">Forêt éternelle</div><div class="sd">Repoussent instantanément</div></div><button class="btn bp" id="bu-regen3" onclick="buyU('regen3',50000)">50 000€</button></div>
+  <div class="urow" id="u-bulk"><div class="ui">📦</div><div style="flex:1"><div class="sn">Vente en gros</div><div class="sd">+50% revenus de vente</div></div><button class="btn bgo" id="bu-bulk" onclick="buyU('bulk',600)">600€</button></div>
+  <div class="urow" id="u-bulk2"><div class="ui">🏷️</div><div style="flex:1"><div class="sn">Prix premium</div><div class="sd">+100% revenus de vente</div></div><button class="btn bgo" id="bu-bulk2" onclick="buyU('bulk2',5000)">5 000€</button></div>
+  <div class="urow" id="u-offline"><div class="ui">💤</div><div style="flex:1"><div class="sn">Équipe de nuit</div><div class="sd">Gains hors-ligne ×2</div></div><button class="btn bp" id="bu-offline" onclick="buyU('offline',1000)">1 000€</button></div>
+  <div class="urow" id="u-offline2"><div class="ui">🌙</div><div style="flex:1"><div class="sn">Usine 24h/24</div><div class="sd">Gains hors-ligne ×4</div></div><button class="btn bp" id="bu-offline2" onclick="buyU('offline2',20000)">20 000€</button></div>
+  <div class="urow" id="u-golden"><div class="ui">🌟</div><div style="flex:1"><div class="sn">Arbre doré</div><div class="sd">5% chance ×10 bûches</div></div><button class="btn bgo" id="bu-golden" onclick="buyU('golden',5000)">5 000€</button></div>
+  <div class="urow" id="u-golden2"><div class="ui">💎</div><div style="flex:1"><div class="sn">Veine d'or</div><div class="sd">10% chance ×20 bûches</div></div><button class="btn bgo" id="bu-golden2" onclick="buyU('golden2',100000)">100 000€</button></div>
+  <div class="urow" id="u-multi"><div class="ui">👥</div><div style="flex:1"><div class="sn">Équipe double</div><div class="sd">Bûcherons 2× plus rapides</div></div><button class="btn bb" id="bu-multi" onclick="buyU('multi',10000)">10 000€</button></div>
+</div>
+
+<div class="panel" id="panel-quests">
+  <div class="stitle">Quêtes — complète les paliers pour des bonus !</div>
+  <div id="qlist"></div>
+</div>
+
+<div class="panel" id="panel-empire">
+  <div class="ehdr">
+    <div class="epct" id="epct">0%</div>
+    <div style="font-size:11px;color:#C5E1A5;margin-bottom:4px">Empire complété</div>
+    <div class="epbar"><div class="epfill" id="epfill" style="width:0%"></div></div>
+    <div class="esub" id="esub">0 / 10 bâtiments</div>
+  </div>
+  <div class="stitle">Construis tout pour devenir Grand Tycoon 🏆</div>
+  <div id="elist"></div>
+</div>
+
+<div class="panel" id="panel-prestige">
+  <div class="pcard">
+    <div style="font-size:34px;margin-bottom:4px">⭐</div>
+    <div class="ptitle">Prestige</div>
+    <div class="pdesc">Reparts de zéro avec <strong>+25%</strong> de revenus permanent par étoile. Accumule scieries et usines avant de prestigier !</div>
+    <div class="pinfo">Total : <span id="te">0€</span> | ⭐<span id="pcnt">×0</span> | Bonus : <span id="pbon">+0%</span></div>
+    <button class="btn bgo" id="b-prestige" onclick="doPrestige()" style="font-size:14px;padding:11px 22px;border-radius:12px">⭐ Prestige (50 000€ min)</button>
+  </div>
+  <div class="stitle" style="margin-top:8px">🏆 Classement</div>
+  <div class="lbinp">
+    <input class="lbinput" id="lbname" placeholder="Ton pseudo..." maxlength="16">
+    <button class="btn bg" onclick="submitLB()">Entrer</button>
+  </div>
+  <div id="lblist"></div>
+</div>
+
+</div>
+<div id="toast"></div>
+</div>
+<script>
+// ─── CONSTANTS ────────────────────────────────────────────
+const SLOTS=[55,110,168,226,284,342,400,430];
+const BASE_HP=3, BASE_REGROW=7000;
+
+const QTIERS=[
+  {id:'ws',icon:'🪵',name:'Marchand de bois',stat:'woodSold',tiers:[
+    {t:10,r:30,l:'Vendre 10 bûches'},{t:100,r:150,l:'Vendre 100'},{t:500,r:500,l:'Vendre 500'},
+    {t:2000,r:2000,l:'Vendre 2 000'},{t:10000,r:10000,l:'Vendre 10 000'},{t:50000,r:50000,l:'Vendre 50 000'},
+    {t:250000,r:200000,l:'Vendre 250 000'},{t:1000000,r:1000000,l:'Vendre 1 million'}]},
+  {id:'earn',icon:'💰',name:'Fortune forestière',stat:'totalEarned',tiers:[
+    {t:100,r:50,l:'Gagner 100€'},{t:1000,r:200,l:'1 000€'},{t:10000,r:1000,l:'10 000€'},
+    {t:100000,r:5000,l:'100 000€'},{t:1000000,r:50000,l:'1M€'},{t:10000000,r:500000,l:'10M€'},
+    {t:100000000,r:5000000,l:'100M€'},{t:1000000000,r:50000000,l:'1G€'}]},
+  {id:'fell',icon:'🌲',name:'Bûcheron légendaire',stat:'treesFelled',tiers:[
+    {t:10,r:50,l:'Couper 10 arbres'},{t:100,r:200,l:'100 arbres'},{t:500,r:800,l:'500 arbres'},
+    {t:2000,r:3000,l:'2 000 arbres'},{t:10000,r:15000,l:'10 000 arbres'},{t:50000,r:75000,l:'50 000 arbres'},
+    {t:200000,r:300000,l:'200 000 arbres'},{t:1000000,r:2000000,l:'1 million d\'arbres'}]},
+  {id:'mills',icon:'🏭',name:'Industriel du bois',stat:'mills',tiers:[
+    {t:1,r:200,l:'1ère scierie'},{t:3,r:600,l:'3 scieries'},{t:5,r:1500,l:'5 scieries'},
+    {t:10,r:5000,l:'10 scieries'},{t:20,r:20000,l:'20 scieries'},{t:50,r:100000,l:'50 scieries'}]},
+  {id:'ljs',icon:'🧑‍🌾',name:'Chef de chantier',stat:'lumberjacks',tiers:[
+    {t:2,r:100,l:'2 bûcherons'},{t:5,r:500,l:'5 bûcherons'},{t:10,r:2000,l:'10 bûcherons'},
+    {t:25,r:10000,l:'25 bûcherons'},{t:50,r:50000,l:'50 bûcherons'},{t:100,r:200000,l:'100 bûcherons'}]},
+  {id:'pres',icon:'⭐',name:'Étoile montante',stat:'prestige',tiers:[
+    {t:1,r:10000,l:'1er prestige'},{t:3,r:50000,l:'3 prestiges'},{t:5,r:200000,l:'5 prestiges'},
+    {t:10,r:1000000,l:'10 prestiges'},{t:25,r:10000000,l:'25 prestiges'}]},
+  {id:'clicks',icon:'👆',name:'Clicker acharné',stat:'manualClicks',tiers:[
+    {t:50,r:80,l:'50 clics'},{t:200,r:300,l:'200 clics'},{t:1000,r:1500,l:'1 000 clics'},
+    {t:5000,r:8000,l:'5 000 clics'},{t:25000,r:50000,l:'25 000 clics'},{t:100000,r:250000,l:'100 000 clics'}]},
+  {id:'spent',icon:'🛒',name:'Grand investisseur',stat:'totalSpent',tiers:[
+    {t:500,r:200,l:'Dépenser 500€'},{t:5000,r:1500,l:'5 000€'},{t:50000,r:20000,l:'50 000€'},
+    {t:500000,r:200000,l:'500 000€'},{t:5000000,r:2000000,l:'5M€'}]},
+  {id:'upgs',icon:'⚡',name:'Ingénieur en chef',stat:'upgradesBought',tiers:[
+    {t:1,r:300,l:'1 amélioration'},{t:3,r:1000,l:'3 améliorations'},{t:6,r:5000,l:'6 améliorations'},
+    {t:10,r:20000,l:'10 améliorations'},{t:13,r:100000,l:'Toutes les améliorations'}]},
+  {id:'heli',icon:'🚁',name:'As du ciel',stat:'helis',tiers:[{t:1,r:8000,l:'Acheter l\'hélicoptère'}]},
+  {id:'exp',icon:'🌍',name:'Commerce mondial',stat:'exports',tiers:[{t:1,r:5000,l:'Lancer l\'export'}]},
+  {id:'bank',icon:'🏦',name:'Banquier forestier',stat:'banks',tiers:[{t:1,r:500000,l:'Construire la banque'}]},
+  {id:'fnl',icon:'🌳',name:'Garde forestier',stat:'forests',tiers:[{t:1,r:80000,l:'Acheter la forêt nationale'}]},
+  {id:'qcount',icon:'🏅',name:'Chasseur de quêtes',stat:'questTiers',tiers:[
+    {t:5,r:1000,l:'5 quêtes'},{t:15,r:10000,l:'15 quêtes'},{t:30,r:100000,l:'30 quêtes'},
+    {t:50,r:1000000,l:'50 quêtes'},{t:80,r:10000000,l:'80 quêtes'}]},
+];
+
+const EMPIRE=[
+  {id:'e_tree',icon:'🌲',name:'Arbres plantés',k:'treePlanted'},
+  {id:'e_lj',icon:'🧑‍🌾',name:'Bûcherons embauchés',k:'ljHired'},
+  {id:'e_mill',icon:'🏭',name:'Scierie construite',k:'mills'},
+  {id:'e_truck',icon:'🚚',name:'Camion acheté',k:'trucks'},
+  {id:'e_factory',icon:'🏗️',name:'Usine de meubles',k:'factories'},
+  {id:'e_export',icon:'🌍',name:'Export international',k:'exports'},
+  {id:'e_heli',icon:'🚁',name:'Hélicoptère',k:'helis'},
+  {id:'e_forest',icon:'🌳',name:'Forêt nationale',k:'forests'},
+  {id:'e_bank',icon:'🏦',name:'Banque forestière',k:'banks'},
+  {id:'e_sat',icon:'🛰️',name:'Satellite',k:'sats'},
+];
+
+// ─── STATE ────────────────────────────────────────────────
+function DS(){return{money:0,wood:0,woodPrice:1,lumberjacks:1,mills:0,trucks:0,factories:0,exports:0,helis:0,forests:0,banks:0,sats:0,treePlanted:0,ljHired:0,trees:[],nextId:0,upgrades:{axe:false,axe2:false,axe3:false,regen:false,regen2:false,regen3:false,bulk:false,bulk2:false,offline:false,offline2:false,golden:false,golden2:false,multi:false},prestige:0,totalEarned:0,totalSpent:0,woodSold:0,treesFelled:0,manualClicks:0,upgradesBought:0,questTiers:0,tiersDone:{},lastSeen:Date.now()}}
+
+let S;
+try{const r=localStorage.getItem('lt_v5');S=r?Object.assign(DS(),JSON.parse(r)):DS();}catch(e){S=DS();}
+
+function saveG(){try{localStorage.setItem('lt_v5',JSON.stringify(S));}catch(e){}}
+function loadLB(){try{return JSON.parse(localStorage.getItem('lt_lb')||'[]');}catch(e){return[];}}
+function saveLB(lb){try{localStorage.setItem('lt_lb',JSON.stringify(lb));}catch(e){}}
+
+// ─── HELPERS ──────────────────────────────────────────────
+const ge=id=>document.getElementById(id);
+function fm(n){if(n>=1e12)return(n/1e12).toFixed(2)+'T€';if(n>=1e9)return(n/1e9).toFixed(2)+'G€';if(n>=1e6)return(n/1e6).toFixed(2)+'M€';if(n>=1e3)return(n/1e3).toFixed(1)+'k€';return Math.floor(n)+'€';}
+function chopD(){return S.upgrades.axe3?8:S.upgrades.axe2?4:S.upgrades.axe?2:1;}
+function regMs(){if(S.upgrades.regen3)return 300;let r=BASE_REGROW;if(S.upgrades.regen2)r/=4;else if(S.upgrades.regen)r/=2;return r;}
+function pBonus(){return 1+S.prestige*0.25;}
+function ljCost(){return Math.floor(50*Math.pow(1.35,S.lumberjacks-1));}
+function mCost(){return Math.floor(200*Math.pow(1.6,S.mills));}
+function sellMult(){let m=1;if(S.upgrades.bulk)m*=1.5;if(S.upgrades.bulk2)m*=2;return m;}
+function autoSpd(){return S.upgrades.multi?1000:2000;}
+function perSec(){const a=Math.max(0,S.lumberjacks-1+(S.helis>0?2:0)+(S.sats>0?3:0));return(a*(1000/autoSpd())*chopD()/BASE_HP)*S.woodPrice*pBonus()*sellMult();}
+function usedSlots(){return S.trees.map(t=>t.xPos);}
+
+const world=ge('world'), ljEl=ge('lj');
+let toastT=null;
+function toast(m){const t=ge('toast');t.textContent=m;t.classList.add('show');if(toastT)clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2800);}
+function setLog(m){ge('logbar').textContent=m;}
+
+// ─── TREES ────────────────────────────────────────────────
+function floatAt(x,y,txt){
+  const d=document.createElement('div');d.className='ft';d.textContent=txt;
+  d.style.left=x+'px';d.style.top=y+'px';
+  world.appendChild(d);setTimeout(()=>d.remove(),900);
+}
+
+function makeTreeEl(tree){
+  const btn=document.createElement('button');
+  btn.className='tree-btn';
+  btn.id='t'+tree.id;
+  btn.style.left=(tree.xPos-24)+'px';
+  btn.innerHTML='<div class="tree-emoji">🌲</div><div class="tree-hpbar"><div class="tree-hpfill" style="width:100%"></div></div>';
+  btn.onclick=function(){clickTree(tree.id);};
+  world.appendChild(btn);
+  return btn;
+}
+
+function updateTreeHP(tree){
+  const el=ge('t'+tree.id);
+  if(!el)return;
+  const f=el.querySelector('.tree-hpfill');
+  if(f)f.style.width=(tree.hp/BASE_HP*100)+'%';
+}
+
+function fellTree(tree){
+  tree.alive=false;
+  let g=1;
+  if(S.upgrades.golden2&&Math.random()<.1)g=20;
+  else if(S.upgrades.golden&&Math.random()<.05)g=10;
+  S.wood+=g; S.treesFelled++;
+  floatAt(tree.xPos-10,40,'+'+g+'🪵'+(g>=10?' ✨':''));
+  const el=ge('t'+tree.id);if(el)el.remove();
+  const st=document.createElement('div');
+  st.className='stump';st.id='s'+tree.id;st.textContent='🪵';
+  st.style.left=(tree.xPos-9)+'px';
+  world.appendChild(st);
+  setTimeout(()=>{
+    const s=ge('s'+tree.id);if(s)s.remove();
+    tree.hp=BASE_HP;tree.alive=true;
+    makeTreeEl(tree);
+  },regMs());
+}
+
+function chopTree(tree){
+  if(!tree||!tree.alive)return;
+  tree.hp=Math.max(0,tree.hp-chopD());
+  updateTreeHP(tree);
+  if(tree.hp<=0)fellTree(tree);
+}
+
+function clickTree(id){
+  const t=S.trees.find(t=>t.id===id);
+  if(!t||!t.alive)return;
+  ljEl.style.left=(t.xPos-13)+'px';
+  chopTree(t);
+  S.manualClicks++;
+  checkQuests();updateHUD();saveG();
+  setLog(t.alive?'🪓 Encore quelques coups...':'🌲 Abattu ! Repousse bientôt.');
+}
+
+// ─── SELL ─────────────────────────────────────────────────
+function sellWood(){
+  if(!S.wood){setLog('Pas de bois !');return;}
+  let e=Math.floor(S.wood*S.woodPrice*pBonus()*sellMult());
+  S.money+=e;S.totalEarned+=e;S.woodSold+=S.wood;S.wood=0;
+  setLog('💰 Vendu ! +'+fm(e));
+  checkQuests();updateHUD();saveG();
+}
+
+// ─── BUY ──────────────────────────────────────────────────
+function spend(n){S.money-=n;S.totalSpent+=n;}
+function addBldg(emoji,label,x){
+  const el=document.createElement('div');el.className='bldg';el.style.left=x+'px';
+  el.innerHTML='<div class="be">'+emoji+'</div><div class="bl">'+label+'</div>';
+  world.appendChild(el);
+}
+
+function buy(type){
+  if(type==='tree'){
+    if(S.money<20)return;
+    const fr=SLOTS.filter(x=>!usedSlots().includes(x));
+    if(!fr.length){setLog('Plus de place !');return;}
+    spend(20);
+    const t={id:S.nextId++,xPos:fr[0],hp:BASE_HP,alive:true};
+    S.trees.push(t);makeTreeEl(t);S.treePlanted++;
+    setLog('🌲 Arbre planté !');
+  }else if(type==='lj'){
+    const c=ljCost();if(S.money<c)return;
+    spend(c);S.lumberjacks++;S.ljHired++;
+    setLog('🧑‍🌾 Bûcheron embauché !');
+  }else if(type==='mill'){
+    const c=mCost();if(S.money<c)return;
+    spend(c);S.mills++;S.woodPrice++;
+    addBldg('🏭','Scierie',310+S.mills*42);
+    setLog('🏭 Scierie ! Bois = '+S.woodPrice+'€/bûche');
+  }else if(type==='truck'){
+    if(S.money<500||S.trucks>0)return;
+    spend(500);S.trucks=1;
+    setLog('🚚 Camion ! Vente auto/10s');
+  }else if(type==='factory'){
+    if(S.money<2000||S.factories>0)return;
+    spend(2000);S.factories=1;S.woodPrice=Math.floor(S.woodPrice*3);
+    setLog('🏗️ Usine ! Prix ×3 → '+S.woodPrice+'€');
+  }else if(type==='export'){
+    if(S.money<10000||S.exports>0)return;
+    spend(10000);S.exports=1;S.woodPrice=Math.floor(S.woodPrice*5);
+    setLog('🌍 Export ! Prix ×5 → '+S.woodPrice+'€');
+  }else if(type==='heli'){
+    if(S.money<50000||S.helis>0)return;
+    spend(50000);S.helis=1;addBldg('🚁','Hélico',200);
+    setLog('🚁 Hélicoptère !');
+  }else if(type==='forest'){
+    if(S.money<100000||S.forests>0)return;
+    spend(100000);S.forests=1;
+    SLOTS.filter(x=>!usedSlots().includes(x)).forEach(x=>{
+      const t={id:S.nextId++,xPos:x,hp:BASE_HP,alive:true};
+      S.trees.push(t);makeTreeEl(t);S.treePlanted++;
+    });
+    setLog('🌳 Forêt nationale !');
+  }else if(type==='bank'){
+    if(S.money<500000||S.banks>0)return;
+    spend(500000);S.banks=1;setLog('🏦 Banque ! +1%/min');
+  }else if(type==='sat'){
+    if(S.money<2000000||S.sats>0)return;
+    spend(2000000);S.sats=1;setLog('🛰️ Satellite !');
+  }
+  checkQuests();updateHUD();saveG();
+}
+
+// ─── UPGRADES ─────────────────────────────────────────────
+function buyU(key,cost){
+  if(S.money<cost||S.upgrades[key])return;
+  spend(cost);S.upgrades[key]=true;S.upgradesBought++;
+  ge('u-'+key).classList.add('done');ge('bu-'+key).disabled=true;
+  toast('⚡ Amélioration débloquée !');
+  checkQuests();updateHUD();saveG();
+}
+
+// ─── QUESTS ───────────────────────────────────────────────
+function getStat(s){return S[s]||0;}
+function checkQuests(){
+  let changed=false;
+  QTIERS.forEach(q=>{
+    const done=S.tiersDone[q.id]||0;
+    if(done>=q.tiers.length)return;
+    const tier=q.tiers[done];
+    if(getStat(q.stat)>=tier.t){
+      S.tiersDone[q.id]=(done+1);
+      S.money+=tier.r;S.totalEarned+=tier.r;S.questTiers++;
+      toast('📋 '+q.name+' — '+tier.l+' ! +'+fm(tier.r));
+      changed=true;
+    }
+  });
+  if(changed){updateHUD();renderQuests();}
+}
+
+function renderQuests(){
+  const el=ge('qlist');if(!el)return;
+  el.innerHTML='';let pending=0;
+  QTIERS.forEach(q=>{
+    const di=S.tiersDone[q.id]||0;
+    const allDone=di>=q.tiers.length;
+    if(!allDone){
+      const tier=q.tiers[di];
+      const val=Math.min(getStat(q.stat),tier.t);
+      const pct=Math.round(val/tier.t*100);
+      pending++;
+      const row=document.createElement('div');row.className='qrow';
+      row.innerHTML=`<div class="qi">${q.icon}</div><div class="qinfo" style="flex:1">
+        <div class="qn">${q.name} <span style="font-size:10px;color:#7A6A40">(${di}/${q.tiers.length})</span></div>
+        <div class="qdesc">${tier.l}</div>
+        <div class="qpbar"><div class="qpfill" style="width:${pct}%"></div></div>
+        <div class="qpval">${fm(val)} / ${fm(tier.t)}</div>
+      </div><div class="qrew" style="color:#F5A623">+${fm(tier.r)}</div>`;
+      el.appendChild(row);
+    }else{
+      const row=document.createElement('div');row.className='qrow qdone';
+      row.innerHTML=`<div class="qi">${q.icon}</div><div class="qinfo" style="flex:1">
+        <div class="qn">${q.name}</div>
+        <div class="qdesc" style="color:#4CAF50;font-weight:700">Toutes les étapes complétées !</div>
+      </div><div class="qrew" style="color:#4CAF50">✅</div>`;
+      el.appendChild(row);
+    }
+  });
+  const tab=ge('tab-q');
+  if(tab)tab.innerHTML='📋 Quêtes'+(pending>0?` <span class="nb">${pending}</span>`:'');
+}
+
+// ─── EMPIRE ───────────────────────────────────────────────
+function renderEmpire(){
+  const checks={e_tree:S.treePlanted>0,e_lj:S.ljHired>0,e_mill:S.mills>0,e_truck:S.trucks>0,e_factory:S.factories>0,e_export:S.exports>0,e_heli:S.helis>0,e_forest:S.forests>0,e_bank:S.banks>0,e_sat:S.sats>0};
+  const tot=EMPIRE.length,done=EMPIRE.filter(d=>checks[d.id]).length;
+  const pct=Math.round(done/tot*100);
+  ge('epct').textContent=pct+'%';ge('epfill').style.width=pct+'%';ge('esub').textContent=done+' / '+tot+' bâtiments';
+  const el=ge('elist');if(!el)return;el.innerHTML='';
+  EMPIRE.forEach(d=>{
+    const u=checks[d.id];
+    const row=document.createElement('div');row.className='erow'+(u?' eu':'');
+    row.innerHTML=`<div class="eic" style="font-size:24px">${d.icon}</div><div style="flex:1"><div class="sn">${d.name}</div></div><div style="font-size:22px">${u?'✅':'🔒'}</div>`;
+    el.appendChild(row);
+  });
+  if(done===tot&&!S._gt){S._gt=true;toast('🏆 GRAND TYCOON ! Tu as tout construit !');}
+}
+
+// ─── LEADERBOARD ──────────────────────────────────────────
+function renderLB(){
+  const lb=loadLB();const el=ge('lblist');if(!el)return;el.innerHTML='';
+  if(!lb.length){el.innerHTML='<div style="text-align:center;color:#7A6A40;font-size:12px;padding:12px">Pas encore de scores !</div>';return;}
+  [...lb].sort((a,b)=>b.score-a.score).slice(0,10).forEach((e,i)=>{
+    const row=document.createElement('div');row.className='lbrow';
+    const rc=i===0?'g':i===1?'s':i===2?'b':'';
+    const medal=i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1);
+    row.innerHTML=`<div class="lbr ${rc}">${medal}</div><div class="lbn ${e.you?'you':''}">${e.name}${e.you?' (toi)':''}</div><div class="lbs">${fm(e.score)}</div>`;
+    el.appendChild(row);
+  });
+}
+
+function submitLB(){
+  const inp=ge('lbname');const name=(inp.value||'').trim();
+  if(!name){toast('Entre ton pseudo !');return;}
+  const lb=loadLB().map(e=>({...e,you:false}));
+  const i=lb.findIndex(e=>e.name===name);
+  const entry={name,score:S.totalEarned,you:true};
+  if(i>=0){if(S.totalEarned>lb[i].score)lb[i]=entry;}else lb.push(entry);
+  saveLB(lb);renderLB();toast('🏆 Score soumis : '+fm(S.totalEarned));inp.value='';
+}
+
+// ─── PRESTIGE ─────────────────────────────────────────────
+function doPrestige(){
+  if(S.totalEarned<50000)return;
+  if(!confirm('Recommencer avec +25% permanent ?'))return;
+  world.querySelectorAll('.tree-btn,.bldg,.stump').forEach(e=>e.remove());
+  const p=S.prestige+1,td=S.tiersDone;
+  S=DS();S.prestige=p;S.tiersDone=td;
+  initTrees();
+  toast('⭐ Prestige '+p+' ! +'+(p*25)+'%');
+  checkQuests();updateHUD();saveG();
+}
+
+// ─── HUD ──────────────────────────────────────────────────
+function updateHUD(){
+  ge('hm').textContent=fm(S.money);ge('hw').textContent=S.wood;ge('hpr').textContent=S.prestige;
+  ge('psv').textContent=fm(parseFloat(perSec().toFixed(2)))+'/s';
+  ge('selld').textContent=S.wood+' bûches × '+S.woodPrice+'€';
+  ge('te').textContent=fm(S.totalEarned);ge('pcnt').textContent='×'+S.prestige;ge('pbon').textContent='+'+(S.prestige*25)+'%';
+  const sl=usedSlots();
+  ge('b-tree').disabled=S.money<20||sl.length>=SLOTS.length;ge('b-tree').textContent='20€';
+  ge('b-lj').disabled=S.money<ljCost();ge('b-lj').textContent=fm(ljCost());
+  ge('d-lj').textContent='Coupe auto • '+fm(ljCost())+' ('+S.lumberjacks+' actifs)';
+  ge('b-mill').disabled=S.money<mCost();ge('b-mill').textContent=fm(mCost());
+  ge('d-mill').textContent='+1€/bûche • '+fm(mCost())+' ('+S.mills+')';
+  ge('b-truck').disabled=S.money<500||S.trucks>0;ge('b-truck').textContent=S.trucks>0?'✓':'500€';
+  ge('b-factory').disabled=S.money<2000||S.factories>0;ge('b-factory').textContent=S.factories>0?'✓':'2 000€';
+  ge('b-export').disabled=S.money<10000||S.exports>0;ge('b-export').textContent=S.exports>0?'✓':'10 000€';
+  ge('b-heli').disabled=S.money<50000||S.helis>0;ge('b-heli').textContent=S.helis>0?'✓':'50 000€';
+  ge('b-forest').disabled=S.money<100000||S.forests>0;ge('b-forest').textContent=S.forests>0?'✓':'100 000€';
+  ge('b-bank').disabled=S.money<500000||S.banks>0;ge('b-bank').textContent=S.banks>0?'✓':'500 000€';
+  ge('b-sat').disabled=S.money<2000000||S.sats>0;ge('b-sat').textContent=S.sats>0?'✓':'2M€';
+  ge('b-prestige').disabled=S.totalEarned<50000;
+  const UC={axe:150,axe2:800,axe3:8000,regen:300,regen2:1500,regen3:50000,bulk:600,bulk2:5000,offline:1000,offline2:20000,golden:5000,golden2:100000,multi:10000};
+  Object.keys(UC).forEach(k=>{const b=ge('bu-'+k);if(b)b.disabled=S.money<UC[k]||S.upgrades[k];});
+  ge('bu-axe2').disabled=S.money<800||S.upgrades.axe2||!S.upgrades.axe;
+  ge('bu-axe3').disabled=S.money<8000||S.upgrades.axe3||!S.upgrades.axe2;
+  ge('bu-regen2').disabled=S.money<1500||S.upgrades.regen2||!S.upgrades.regen;
+  ge('bu-regen3').disabled=S.money<50000||S.upgrades.regen3||!S.upgrades.regen2;
+  ge('bu-bulk2').disabled=S.money<5000||S.upgrades.bulk2||!S.upgrades.bulk;
+  ge('bu-offline2').disabled=S.money<20000||S.upgrades.offline2||!S.upgrades.offline;
+  ge('bu-golden2').disabled=S.money<100000||S.upgrades.golden2||!S.upgrades.golden;
+  renderEmpire();
+}
+
+function ST(name){
+  const names=['shop','upgrades','quests','empire','prestige'];
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('on',names[i]===name));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='panel-'+name));
+  if(name==='quests')renderQuests();
+  if(name==='prestige')renderLB();
+}
+
+// ─── INIT ─────────────────────────────────────────────────
+function initTrees(){
+  [55,160].forEach(x=>{
+    const t={id:S.nextId++,xPos:x,hp:BASE_HP,alive:true};
+    S.trees.push(t);makeTreeEl(t);
+  });
+}
+
+// Offline gains
+(function(){
+  const now=Date.now(),elapsed=(now-(S.lastSeen||now))/1000;
+  S.lastSeen=now;
+  if(elapsed>=15){
+    const ps=perSec();
+    if(ps>0){
+      let g=Math.floor(ps*elapsed);
+      if(S.upgrades.offline2)g*=4;else if(S.upgrades.offline)g*=2;
+      if(g>0){
+        S.money+=g;S.totalEarned+=g;
+        const b=ge('offb');b.style.display='block';
+        const m=Math.floor(elapsed/60);
+        b.textContent='💤 Absent '+(m>0?m+'min':Math.floor(elapsed)+'s')+' → +'+fm(g)+' gagnés !';
+        setTimeout(()=>b.style.display='none',5000);
+      }
+    }
+  }
+})();
+
+if(S.trees.length===0){
+  initTrees();
+}else{
+  S.trees.forEach(t=>{t.alive=true;t.hp=BASE_HP;makeTreeEl(t);});
+  if(S.mills>0)for(let i=1;i<=S.mills;i++)addBldg('🏭','Scierie',310+i*42);
+  if(S.helis>0)addBldg('🚁','Hélico',200);
+  if(S.banks>0)addBldg('🏦','Banque',240);
+  if(S.sats>0)addBldg('🛰️','Satellite',280);
+}
+
+renderQuests();updateHUD();
+
+// ─── GAME LOOP ────────────────────────────────────────────
+let autoT=0,truckT=0,saveT=0,bankT=0,ljTick=0;
+setInterval(()=>{
+  const a=Math.max(0,S.lumberjacks-1+(S.helis>0?2:0)+(S.sats>0?3:0));
+  autoT+=100;truckT+=100;saveT+=100;bankT+=100;
+  if(autoT>=autoSpd()){
+    autoT=0;
+    const alive=S.trees.filter(t=>t.alive);
+    if(a>0&&alive.length){
+      for(let i=0;i<a;i++)chopTree(alive[i%alive.length]);
+      checkQuests();updateHUD();
+    }
+  }
+  if(S.trucks>0&&truckT>=10000){truckT=0;if(S.wood>0)sellWood();}
+  if(S.banks>0&&bankT>=60000){bankT=0;const int2=Math.floor(S.money*0.01);if(int2>0){S.money+=int2;S.totalEarned+=int2;checkQuests();updateHUD();}}
+  if(saveT>=3000){saveT=0;S.lastSeen=Date.now();saveG();}
+},100);
+
+setInterval(()=>{
+  const alive=S.trees.filter(t=>t.alive);
+  if(alive.length&&S.lumberjacks>1){ljEl.style.left=(alive[ljTick%alive.length].xPos-13)+'px';ljTick++;}
+},2000);
+</script>
+</body>
+</html>
